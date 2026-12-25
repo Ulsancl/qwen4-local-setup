@@ -1,0 +1,1 @@
+'use strict';if(process.argv[2]!=='https://github.com/login/device')process.exitCode=1;

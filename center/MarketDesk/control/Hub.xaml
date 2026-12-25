@@ -1,0 +1,124 @@
+﻿<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+ Title="Qwen4 제어센터" Width="796" Height="425" WindowStartupLocation="CenterScreen" WindowStyle="None"
+ ResizeMode="CanMinimize" Background="#111925" FontFamily="Segoe UI, Malgun Gothic"
+ Foreground="#162331" FontSize="14" TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"
+ UseLayoutRounding="True" SnapsToDevicePixels="True" Language="ko-KR">
+ <Window.Resources>
+  <SolidColorBrush x:Key="Muted" Color="#536270"/>
+  <SolidColorBrush x:Key="Accent" Color="#087671"/>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#293747"/>
+   <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Padding" Value="12,7"/><Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="Button">
+     <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+      <Grid><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/></Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".81"/></Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderThickness" Value="1"/><Setter TargetName="Frame" Property="BorderBrush" Value="#18BDA8"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Opacity" Value=".62"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value=".46"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="Top" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Width" Value="41"/><Setter Property="Height" Value="34"/>
+   <Setter Property="Foreground" Value="#ECF2F9"/><Setter Property="Padding" Value="0"/>
+   <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="#394854"/></Trigger></Style.Triggers>
+  </Style>
+ </Window.Resources>
+ <Border Background="#F6F7F8" BorderThickness="1" BorderBrush="#394754">
+  <Viewbox Stretch="Uniform" StretchDirection="Both">
+   <Grid Width="794" Height="423">
+    <Grid.RowDefinitions><RowDefinition Height="196"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+    <Grid Background="#111C29" ClipToBounds="True">
+     <Canvas x:Name="Landscape" IsHitTestVisible="False" Width="794" Height="196" VerticalAlignment="Top"/>
+     <Border x:Name="TitleBar" Height="51" VerticalAlignment="Top" Background="#111C29" BorderThickness="0,0,0,1" BorderBrush="#273443">
+      <Grid Margin="26,0,11,0">
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Viewbox Width="26" Height="24" Margin="0,0,10,0">
+         <Canvas Width="26" Height="26">
+           <Ellipse Width="19" Height="19" Canvas.Left="2" Canvas.Top="2" Stroke="#79E7D8" StrokeThickness="3.6"/>
+           <Path Data="M15,15 L24,24" Stroke="#79E7D8" StrokeThickness="3.6" StrokeEndLineCap="Round" StrokeStartLineCap="Round"/>
+         </Canvas>
+        </Viewbox>
+        <TextBlock Text="Qwen4 제어센터" Foreground="#F0F4F7" FontSize="15" FontWeight="SemiBold"/>
+       </StackPanel>
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button x:Name="Minimize" Style="{StaticResource Top}" ToolTip="최소화" AutomationProperties.Name="최소화"><Path Stroke="#D4DFE8" StrokeThickness="1.4" Data="M0,4 H12"/></Button>
+        <Button x:Name="Exit" Style="{StaticResource Top}" ToolTip="제어센터 닫기" AutomationProperties.Name="창 닫기"><Path Stroke="#D4DFE8" StrokeThickness="1.4" Data="M0,0 L11,11 M11,0 L0,11"/></Button>
+       </StackPanel>
+      </Grid>
+     </Border>
+     <StackPanel Margin="34,68,0,0" HorizontalAlignment="Left">
+      <StackPanel Orientation="Horizontal">
+        <Border Background="#2B3746" CornerRadius="11" Padding="10,3"><TextBlock Text="전역 설정" FontSize="12" Foreground="#F4F8FA" FontWeight="SemiBold"/></Border>
+        <TextBlock Margin="11,0,0,0" VerticalAlignment="Center" Foreground="#C7D4DE" FontSize="13" Text="1,048,576토큰   ·   Radeon 8060S"/>
+      </StackPanel>
+      <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+       <TextBlock Text="Qwen4" FontFamily="Segoe UI" Foreground="White" FontSize="37" FontWeight="SemiBold"/>
+       <Border VerticalAlignment="Center" Background="#133A40" Margin="14,8,0,0" CornerRadius="5" Padding="8,2">
+        <TextBlock Text="원본  ·  Unbound v1.3" Foreground="#86F3DF" FontSize="13" FontWeight="SemiBold"/>
+       </Border>
+      </StackPanel>
+      <TextBlock Margin="1,4,0,0" Foreground="#B7C5D5" FontSize="14" Text="HIGH 추론   ·   Q8_0   ·   DFlash2   ·   Chrome IO + Computer IO" ToolTip="Qwen4 35B-A3B 원본을 추가 학습 가중치 없이 실행합니다. 남은 문맥 안에서 추론·생성에 별도 토큰 상한이 없습니다."/>
+     </StackPanel>
+    </Grid> 
+    <Grid Grid.Row="1" Margin="32,22,32,20">
+     <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition Height="45"/><RowDefinition Height="22"/><RowDefinition Height="56"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <TextBlock Text="작업 폴더" FontSize="15" FontWeight="Bold"/>
+     <TextBlock x:Name="State" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right" Foreground="#325671" TextTrimming="CharacterEllipsis" MaxWidth="608"/>
+     <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="10"/><ColumnDefinition Width="136"/></Grid.ColumnDefinitions>
+      <Border BorderThickness="1" BorderBrush="#C7D2DD" CornerRadius="8" Background="White">
+       <Grid Margin="13,0,11,0">
+        <TextBlock x:Name="Empty" VerticalAlignment="Center" Foreground="#6D7D8F" IsHitTestVisible="False" Text="터미널을 시작할 폴더 경로를 입력하거나 선택하세요"/>
+        <TextBox x:Name="Project" VerticalContentAlignment="Center" BorderThickness="0" Padding="0" Background="Transparent" FontSize="14" Foreground="#162F42" AutomationProperties.Name="작업 폴더 경로" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+       </Grid>
+      </Border>
+      <Button Grid.Column="2" x:Name="Browse" Background="White" BorderThickness="1" BorderBrush="#C7D2DD" AutomationProperties.Name="폴더 선택">
+       <StackPanel Orientation="Horizontal">
+        <Path Stroke="#3F5870" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M1,3 L8,3 10,6 20,6 20,17 1,17 Z M1,9 H20" VerticalAlignment="Center" Margin="0,0,9,0"/>
+        <TextBlock Text="폴더 선택" FontWeight="SemiBold"/>
+       </StackPanel>
+      </Button>
+     </Grid>
+     <Grid Grid.Row="3">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.5*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.05*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="0.86*"/></Grid.ColumnDefinitions>
+      <Button x:Name="Terminal" Background="#006F6C" Foreground="White" AutomationProperties.Name="터미널 시작 (YOLO)" ToolTip="선택한 폴더에서 전체 자동 승인으로 시작합니다. 현재 Windows 사용자의 권한으로 실행됩니다.">
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Path Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,3 L8,9 2,15 M11,15 H19" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <TextBlock Text="터미널 시작" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+        <Border CornerRadius="5" Background="#00514E" Padding="8,3" Margin="10,0,0,0" VerticalAlignment="Center">
+         <TextBlock Text="YOLO" Foreground="White" FontFamily="Segoe UI" FontSize="12" FontWeight="Bold"/>
+        </Border>
+       </StackPanel>
+      </Button>
+      <Button x:Name="Chat" Grid.Column="2" Background="#192C40" Foreground="White" AutomationProperties.Name="채팅 열기" ToolTip="기본 브라우저에서 로컬 채팅을 엽니다. 폴더 선택은 필요하지 않습니다.">
+       <StackPanel Orientation="Horizontal">
+        <Path Stroke="White" StrokeThickness="1.7" StrokeLineJoin="Round" Data="M2,1 H19 Q21,1 21,3 V13 Q21,15 19,15 H10 L5,19 V15 H2 Q0,15 0,13 V3 Q0,1 2,1 Z M5,6 H16 M5,10 H12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+        <TextBlock Text="채팅 열기" FontSize="16" FontWeight="Bold"/>
+       </StackPanel>
+      </Button>
+      <Button x:Name="StopServer" Grid.Column="4" Foreground="#A23439" Background="#FFF6F5"
+              BorderThickness="1" BorderBrush="#E7B5B5" AutomationProperties.Name="서버 종료"
+              ToolTip="Qwen4 모델과 로컬 채팅 서버를 종료합니다. 터미널과 제어센터는 열어 둡니다.">
+       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <Path Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.9" StrokeLineJoin="Round"
+              StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M9,0 L9,8 M4.5,3 A8,8 0 1 0 13.5,3"
+              VerticalAlignment="Center" Margin="0,0,10,0"/>
+        <TextBlock Text="서버 종료" FontSize="16" FontWeight="Bold" VerticalAlignment="Center"/>
+       </StackPanel>
+      </Button>
+     </Grid>
+     <TextBlock Grid.Row="4" VerticalAlignment="Bottom" Foreground="#526579" FontSize="13"><Run FontWeight="Bold" Foreground="#8F4219">YOLO</Run><Run Text="&#160; · &#160;터미널에서 파일 변경·삭제와 명령 실행을 자동 승인합니다."/></TextBlock>
+    </Grid>
+   </Grid>
+  </Viewbox>
+ </Border>
+</Window>

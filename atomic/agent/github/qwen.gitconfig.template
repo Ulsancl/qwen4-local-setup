@@ -1,0 +1,12 @@
+[includeIf "hasconfig:remote.*.url:https://github.com/Ulsancl/**"]
+    path = identity.gitconfig
+[includeIf "hasconfig:remote.*.url:https://github.com/ulsancl/**"]
+    path = identity.gitconfig
+[includeIf "hasconfig:remote.*.url:git@github.com:Ulsancl/**"]
+    path = identity.gitconfig
+[include]
+    path = ~/.config/git/config
+    path = ~/.gitconfig
+[credential "https://github.com"]
+	helper = 
+	helper = !'{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\github\\bin\\gh.exe' auth git-credential

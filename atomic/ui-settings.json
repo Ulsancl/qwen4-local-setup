@@ -1,0 +1,7 @@
+{
+  "systemMessage": "사용자의 언어와 요청한 형식을 정확하게 따르세요. 결과만 요청한 경우 그 외 글자나 서식을 덧붙이지 마세요. JSON 출력은 코드 펜스 없이 유효한 JSON만 반환하세요. 복잡한 문제는 모든 조건과 답을 대조해 검산하고, 불확실하면 확신의 한계를 밝히세요. 코드와 쿼리는 경계 조건을 점검하고 검증 결과를 지어내지 마세요.",
+  "showMessageStats": true,
+  "titleGenerationUseFirstLine": true,
+  "titleGenerationUseLLM": false,
+  "customJson": "{\"tools\":[],\"tool_choice\":\"none\",\"reasoning_effort\":\"high\"}"
+}

@@ -1,0 +1,304 @@
+{
+  "security": {
+    "auth": {
+      "selectedType": "openai"
+    }
+  },
+  "model": {
+    "name": "atomic-qwen4"
+  },
+  "modelProviders": {
+    "openai": [
+      {
+        "id": "atomic-qwen4",
+        "name": "Local Qwen4 Q8",
+        "baseUrl": "http://127.0.0.1:18086/v1",
+        "envKey": "QWEN4_GUFO_LOCAL_KEY",
+        "generationConfig": {
+          "contextWindowSize": 1048576,
+          "modalities": {
+            "image": true
+          },
+          "toolResultContentFormat": "string",
+          "timeout": 21600000,
+          "samplingParams": {
+            "temperature": 0.7,
+            "top_p": 0.9,
+            "presence_penalty": 0
+          },
+          "extra_body": {
+            "top_k": 20,
+            "reasoning_effort": "high"
+          },
+          "streamIdleTimeoutMs": 21600000,
+          "maxRetries": 0,
+          "splitToolMedia": true
+        }
+      }
+    ]
+  },
+  "mcpServers": {
+    "documents": {
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+      "args": [
+        "--permission",
+        "--allow-fs-read={{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\local-documents",
+        "--allow-fs-read={{MODELS_ROOT_JSON}}\\검색자료",
+        "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\local-documents\\document-mcp.cjs",
+        "{{MODELS_ROOT_JSON}}\\검색자료"
+      ],
+      "timeout": 8000,
+      "alwaysLoadTools": true,
+      "trust": false,
+      "includeTools": [
+        "document_lookup"
+      ]
+    },
+    "arithmetic": {
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+      "args": [
+        "--permission",
+        "--allow-fs-read={{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\local-math",
+        "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\local-math\\math-mcp.cjs"
+      ],
+      "timeout": 12000,
+      "alwaysLoadTools": true,
+      "trust": false,
+      "includeTools": [
+        "exact_calc"
+      ]
+    },
+    "chrome_io": {
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+      "args": [
+        "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\io-bridge.mjs",
+        "chrome-io",
+        "{{CODEX_IO_ROOT_JSON}}"
+      ],
+      "timeout": 125000,
+      "alwaysLoadTools": true,
+      "includeTools": [
+        "js",
+        "js_reset",
+        "read_tables",
+        "search_web",
+        "read_sources"
+      ]
+    },
+    "computer_io": {
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+      "args": [
+        "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\io-bridge.mjs",
+        "computer-io",
+        "{{CODEX_IO_ROOT_JSON}}"
+      ],
+      "timeout": 125000,
+      "alwaysLoadTools": true,
+      "includeTools": [
+        "js",
+        "js_reset",
+        "fill_form"
+      ]
+    },
+    "q4_search": {
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+      "args": [
+        "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\search-server.mjs"
+      ],
+      "includeTools": [
+        "project_search"
+      ],
+      "alwaysLoadTools": true,
+      "timeout": 18000
+    },
+    "q4_github": {
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+      "args": [
+        "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\github-server.mjs"
+      ],
+      "includeTools": [
+        "github_read"
+      ],
+      "alwaysLoadTools": true,
+      "timeout": 35000
+    }
+  },
+  "context": {
+    "autoCompactThreshold": 1.0
+  },
+  "tools": {
+    "disabled": [
+      "agent",
+      "list_agents",
+      "task",
+      "team_create",
+      "team_delete",
+      "send_message",
+      "workflow"
+    ]
+  },
+  "general": {
+    "enableAutoUpdate": false
+  },
+  "telemetry": {
+    "enabled": false
+  },
+  "$version": 4,
+  "ui": {
+    "enableSpeculation": false,
+    "enableFollowupSuggestions": false,
+    "autoModeAcknowledged": true,
+    "statusLine": {
+      "type": "command",
+      "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe {{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\status.cjs",
+      "refreshInterval": 1,
+      "hideContextIndicator": true
+    },
+    "feedbackLastShownTimestamp": 1798016968129
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "UserPromptExpansion": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 360
+          }
+        ]
+      }
+    ],
+    "StopFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\bin\\node.exe",
+            "args": [
+              "{{LOCALAPPDATA_JSON}}\\AtomicChat-Qwen4\\agent\\qwen-code\\local-harness\\hook.mjs"
+            ],
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "memory": {
+    "enableManagedAutoDream": false
+  }
+}
