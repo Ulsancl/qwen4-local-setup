@@ -1,0 +1,234 @@
+{
+  "repo": "Ulsancl/qwen4-local-setup",
+  "tag": "v1.0.0",
+  "chunk_size_bytes": 1992294400,
+  "generated_at": "2026-12-25T12:17:20Z",
+  "archives": [
+    {
+      "name": "Qwen4 Gufo 8060S ROCm & Vulkan Runtimes",
+      "asset": "qwen4-gufo-8060s-runtime.zip",
+      "target_root": "atomic",
+      "dest_subdir": "",
+      "check_file": "gufo/q4-8060s-1224/gufo.exe",
+      "size": 502278866,
+      "sha256": "2854fc110ac762fb24569fa7e6bbe53e2a1b4727c21796352f9155c60b5b92e0"
+    },
+    {
+      "name": "Qwen Code 0.29.9 CLI, Node.js, GitHub CLI & Coding Tools",
+      "asset": "qwen4-agent-tools.zip",
+      "target_root": "atomic",
+      "dest_subdir": "",
+      "check_file": "agent/qwen-code/app/cli-entry.js",
+      "size": 198422611,
+      "sha256": "5e7e5eea506fd731d7fe65e169acf69816bfade3cf61096f83aaf26a491a2b42"
+    },
+    {
+      "name": "Codex IO (Chrome IO & Computer IO MCP Servers)",
+      "asset": "codex-io-v1.0.0.zip",
+      "target_root": "codex_io",
+      "dest_subdir": "",
+      "check_file": "io-live/dist/codex-io.exe",
+      "size": 44048819,
+      "sha256": "665e32ee56106367d8f03da0992ff04a357b8692a2442b171926c930b617a81f"
+    }
+  ],
+  "files": [
+    {
+      "target_root": "atomic",
+      "dest_rel": "gufo/draft/Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf",
+      "size": 240356608,
+      "sha256": "a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac",
+      "parts": [
+        {
+          "asset": "Qwen4-35B-A3B-DFlash2-Q4_K_M.gguf",
+          "size": 240356608,
+          "sha256": "a03cca1d7211e663fd032689fe8c128c7d7e8cb47f19632747875fa75cee0cac"
+        }
+      ]
+    },
+    {
+      "target_root": "atomic",
+      "dest_rel": "gufo/vision/mmproj-Qwen4-35B-A3B-BF16.gguf",
+      "size": 902822048,
+      "sha256": "50f12922161be273b5c369663863f9e6f9d64023eaabc367905154fa5a8a7ae1",
+      "parts": [
+        {
+          "asset": "mmproj-Qwen4-35B-A3B-BF16.gguf",
+          "size": 902822048,
+          "sha256": "50f12922161be273b5c369663863f9e6f9d64023eaabc367905154fa5a8a7ae1"
+        }
+      ]
+    },
+    {
+      "target_root": "atomic",
+      "dest_rel": "models/Unbound-v1.3-Q8_0/Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf",
+      "size": 38232744416,
+      "sha256": "af7c91c5d142a5f3f3e688c9c228ea5ef77bc8e63dd40d3937923cd89e8266e2",
+      "parts": [
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part001",
+          "size": 1992294400,
+          "sha256": "e1ac8d021a021b0ed869f8150602b3232ca639fe1c010db1fec04c14a3cb05b8"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part002",
+          "size": 1992294400,
+          "sha256": "f713237d31db7329b05ba989b78baa1e8359fe720d2e0543728a4e82e1f0f08f"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part003",
+          "size": 1992294400,
+          "sha256": "67d1480766c4cd481ab80e531e9c5e9103b6cea4d834b7c294346a0f3d618190"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part004",
+          "size": 1992294400,
+          "sha256": "9cbaea71da7d5b64b685708101a1fb7efc07aa0f9c3f8656e7526120d7452862"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part005",
+          "size": 1992294400,
+          "sha256": "bbb99c4bfdd3743006ad813f01881e0ed5fca71d19275f4a7667b3803f78277c"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part006",
+          "size": 1992294400,
+          "sha256": "7814f09c0adcebd72223556503e6bba321137c7523357f0ab55b6053a5513c6d"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part007",
+          "size": 1992294400,
+          "sha256": "45f7a6e7b7ac14325f0afd89ce9314857908f9e98075d5873390ba623a031bdf"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part008",
+          "size": 1992294400,
+          "sha256": "f25ea8d03e9f56f7e711b7ace4a58e3e99ab1f81e709f399c1b7ab05767f8b4b"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part009",
+          "size": 1992294400,
+          "sha256": "c3c93734bfd35b2923daf28e934f8491d6b1eef4bf6fcc6e0bebb4067191da97"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part010",
+          "size": 1992294400,
+          "sha256": "3144c35eac2fdbf073821eb4d39f618104318dc8ddd7d3f183332d4cc630d3a7"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part011",
+          "size": 1992294400,
+          "sha256": "acb76582cb5d4fb900141a3dba3940643bc6a8e660cbd55ca52a3e8e0dfe2c2a"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part012",
+          "size": 1992294400,
+          "sha256": "f180798dded17133d495e0b09fbd38fcd9b459b41f7e96750b3d8951c6955da2"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part013",
+          "size": 1992294400,
+          "sha256": "908803b98448acd1cf27590dd04794ffb6ed2ebf4ad20fb7ae497f43b6390e6c"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part014",
+          "size": 1992294400,
+          "sha256": "ed00ad15f8eba5ae9470589a8296cff465ec47891c773397f75560ccc9185155"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part015",
+          "size": 1992294400,
+          "sha256": "ab80b02824569b4cbb666675440b5c06b074d798bfc6cb77f107085da0e119e3"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part016",
+          "size": 1992294400,
+          "sha256": "e04bfb068cdcc74695c24885e0f3c5531640b1033a9237379a773abbd01d07d0"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part017",
+          "size": 1992294400,
+          "sha256": "7eb8e9f447bbfe41396f590c238ca62ea4bb9230babf9958e848f1f78b1f2c9a"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part018",
+          "size": 1992294400,
+          "sha256": "5a34fb1918bf19585a2393cadcdbbbaf19101a3fd46f930fdeedb7a082996ec2"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part019",
+          "size": 1992294400,
+          "sha256": "a2978e1f9f0a9611b5f859337e2ed551f2d74a55ff1557fa7d9bad3b8d55e893"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf.part020",
+          "size": 379150816,
+          "sha256": "0c10b563bc37ea2bec52900bf67b891710825c69aac4385d6f676e0e3c2acc8b"
+        }
+      ]
+    },
+    {
+      "target_root": "atomic",
+      "dest_rel": "models/Unbound-v1.3-Q8_0/Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf",
+      "size": 21760487616,
+      "sha256": "537fac733dd303202d4d13e517fd27eb0726b4e6452a45ae6540fa5db067ba0e",
+      "parts": [
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part001",
+          "size": 1992294400,
+          "sha256": "e32e66f380f676405a0821bd732e2bc5f123d7f836627abcce0c3aa4142c6ae3"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part002",
+          "size": 1992294400,
+          "sha256": "5c8e71b218212bc4b5e87f53e34d1940fff392e07fd4c004864d402e595a2a19"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part003",
+          "size": 1992294400,
+          "sha256": "f3e1176672babe04ec8305bcc25c592fb3455bb719be53d8dd41f750731cf199"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part004",
+          "size": 1992294400,
+          "sha256": "5f5ef19e03ab3fdc6f812cc769f2d528836596994fff5a29b633e41b64891f25"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part005",
+          "size": 1992294400,
+          "sha256": "f4eb704949b3440e0e3ff6eb219fce25e60911a4af4bdc250fccc9c2f3839c6d"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part006",
+          "size": 1992294400,
+          "sha256": "994027131dca8f865953569fb474fabd1340af7d8ffba77c437879b6b3066421"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part007",
+          "size": 1992294400,
+          "sha256": "0d85770bea067cf5b35cdbcaaa8a1957af4971f85ee56c266f3b8ae386cfa0bf"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part008",
+          "size": 1992294400,
+          "sha256": "dc8480e8e00efe8d5777d36e29fd58332eae044d5bb7fdaf4c586a2b0929552d"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part009",
+          "size": 1992294400,
+          "sha256": "c6270a79879a7af696e08dfb5ae25da26a519fd4a578c3d7caaee671fa7358eb"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part010",
+          "size": 1992294400,
+          "sha256": "e7f2c5045633515f1b397b183ddbc4838b94a38eb551a1bcf91b33267e7b03fb"
+        },
+        {
+          "asset": "Qwen4-35B-A3B-Unbound-Q8_0-00002-of-00002.gguf.part011",
+          "size": 1837543616,
+          "sha256": "19f1b00356f5279a8b744f86281844ebec522129f32bbc9303a512584e2ab7d4"
+        }
+      ]
+    }
+  ]
+}
