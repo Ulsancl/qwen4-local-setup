@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [string]$LocalAppDataRoot = $env:LOCALAPPDATA,
     [string]$CenterInstallDir = (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "Qwen4-ControlCenter"),
