@@ -164,7 +164,8 @@ function progressLine(model, s, max, now, env) {
   const phaseText = showRole ? role+' / '+live : live;
   const compactSaved = delta >= 1000 ? Math.floor(delta / 1000)+'k자' : delta+'자';
   return layout([
-    field(model,model,100),
+    field('기본 '+model,model,100),
+    env.Q4H_ADAPTER && field('요청 '+sanitize(env.Q4H_ADAPTER,12)+(Number.isInteger(s.adapterId)?' #'+s.adapterId:''),'요청 '+sanitize(env.Q4H_ADAPTER,12),99),
     mode && field(mode,mode==='자동 승인'?'YOLO':mode.replace(' 승인',''),75),
     field(phaseText,showRole ? role+'·'+sanitize(live,12) : sanitize(live,14),80),
     state && field(state==='정적 검사'?state:'테스트 '+state, state==='정적 검사'?'정적':('검사'+state),danger?91:53),

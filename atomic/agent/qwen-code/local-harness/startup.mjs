@@ -25,5 +25,8 @@ if(active&&script===path.join(target,'cli-entry.js')){
   const client=(await import(pathToFileURL(path.join(chunks,names[0])).href)).default;
   if(typeof client?.fetch!=='function')throw Error('transport unavailable');
   client.fetch=adaptFetch(client.fetch.bind(client),{origin:endpoint});
- }catch(e){process.stderr.write('Qwen Code 로컬 최적화 모듈을 읽지 못해 기존 연결을 사용합니다.\n')}
+ }catch(e){
+  if(env.Q4H_ADAPTER)throw Error('Qwen4 어댑터 전송 모듈을 불러올 수 없습니다.');
+  process.stderr.write('Qwen Code 로컬 최적화 모듈을 읽지 못해 기존 연결을 사용합니다.\n')
+ }
 }

@@ -60,7 +60,7 @@ $options = @(
     '--cache-disk', ('"' + $cachePath + '"'), '--cache-disk-bytes', '17179869184'
 )
 # Register only verified coding profiles on the normal local Unbound server.
-# The Hub selects a default through the local API after startup. Other launchers start on stock.
+# Keep the server default on stock; terminal and Model Desk select per request.
 $unboundV13 = Join-Path (Split-Path $PSScriptRoot -Parent) 'models\Unbound-v1.3-Q8_0\Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf'
 if ($Port -eq 18086 -and $modelPath -ieq $unboundV13 -and $exePath -ieq (Join-Path $PSScriptRoot 'q4-8060s-1224\gufo.exe')) {
     $profileRoot = Join-Path $env:LOCALAPPDATA 'q4adapter'
@@ -73,7 +73,8 @@ if ($Port -eq 18086 -and $modelPath -ieq $unboundV13 -and $exePath -ieq (Join-Pa
     $files = @()
     foreach ($leaf in $known.Keys) {
         $filename = Join-Path $profileRoot $leaf
-        if (![IO.File]::Exists($filename) -or $filename.Contains(',')) { continue }
+        if (![IO.File]::Exists($filename) -or $filename.Contains(',') -or
+            (Get-Item -LiteralPath $filename).Length -gt 4MB) { continue }
         try {
             if (([IO.File]::GetAttributes($filename) -band [IO.FileAttributes]::ReparsePoint) -or
                 ([IO.File]::GetAttributes($profileRoot) -band [IO.FileAttributes]::ReparsePoint)) { continue }

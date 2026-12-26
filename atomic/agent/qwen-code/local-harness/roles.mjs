@@ -1,4 +1,5 @@
 import {reviewable,verifiedMark} from './patch-index.mjs';
+import {configureRole,setAdapter} from './profiles.mjs';
 // Sequential, independent local calls. Auxiliary roles never receive tools or execute answers.
 import path from 'node:path';
 import {load,redact,fileFacts,hashing} from './core.mjs';
@@ -76,13 +77,26 @@ export async function roleJob(kind,data){
   }
   const slots=await fetch(url+'/slots',{signal:AbortSignal.timeout(1000),redirect:'error'}).then(x=>x.json());
   if(!Array.isArray(slots)||!slots.length||slots.some(s=>s.is_processing!==false))return '';
-  const r=await fetch(url+'/v1/chat/completions',{method:'POST',body:JSON.stringify(body),signal,redirect:'error',headers:{'content-type':'application/json'}});
+  configureRole(body,review);
+  const post=async()=>{
+   await setAdapter(body,fetch,url,signal);
+   return fetch(url+'/v1/chat/completions',{method:'POST',body:JSON.stringify(body),signal,redirect:'error',headers:{'content-type':'application/json'}});
+  };
+  let r=await post();
+  if(r.status===400){
+   const error=(await r.json())?.error;
+   if(!/response_format|json_schema/i.test(String(error?.code)+' '+String(error?.message)))return '';
+   delete body.response_format;
+   r=await post();
+  }
   if(!r.ok)return '';
   const reply=(await roleResponse(r,signal)).choices?.[0];
   if(reply?.finish_reason!=='stop'||reply.message?.tool_calls?.length)return '';
   const raw=String(reply.message.content||'').trim().replace(/^\x60{3}(?:json)?\s*|\s*\x60{3}$/ig,'');
-  const rows=JSON.parse(raw)[review?'findings':'steps'];
-  if(!Array.isArray(rows))return '';
+  const parsed=JSON.parse(raw);
+  const rows=parsed?.[review?'findings':'steps'];
+  if(!Array.isArray(rows)||Object.keys(parsed).length!==1||rows.length>(review?2:3)||
+     rows.some(x=>typeof x!=='string'||!x.trim()))return '';
   const good=rows.filter(x=>typeof x==='string'&&!/[<>\x60]|\b(?:curl|powershell|pwsh|cmd\.exe|bash|invoke-expression)\b/i.test(x)).slice(0,review?2:3).map(t=>redact(t,160)).filter(Boolean);
   return good.length?good.join(' / '):review&&!rows.length?'별도 검토에서 추가 지적 없음':''
  }catch{return ''}
