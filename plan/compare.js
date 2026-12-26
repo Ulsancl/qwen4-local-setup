@@ -76,21 +76,25 @@
   async function readFile(file) {
     const id = ++revision
     $('invalid').textContent = $('status').textContent = ''
+    function reportError(message) {
+      if (id !== revision) return
+      $('invalid').textContent = message + (readings.size ? ' 아래에는 이전 대조 결과가 표시됩니다.' : '')
+    }
     if (!file.size || file.size > 65536) {
-      $('invalid').textContent = '비어 있지 않은 64 KiB 이하의 파일을 선택하세요.'
+      reportError('비어 있지 않은 64 KiB 이하의 파일을 선택하세요.')
       return
     }
     let text
     try { text = new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer()) }
     catch {
-      if (id === revision) $('invalid').textContent = 'UTF-8 파일을 읽을 수 없습니다.'
+      reportError('UTF-8 파일을 읽을 수 없습니다.')
       return
     }
     if (id !== revision) return
     let comparison
     try { comparison = inspect(text) }
     catch (error) {
-      $('invalid').textContent = error.message
+      reportError(error.message)
       return
     }
     readings.set(comparison.kind, comparison)
