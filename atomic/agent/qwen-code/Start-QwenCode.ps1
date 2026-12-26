@@ -4,6 +4,8 @@ param(
     [string]$Prompt,
     [string]$Session,
     [ValidateSet("default","plan","yolo")][string]$Mode = "default",
+    [ValidateSet("stock","r16","v2-r32","v3-main","v3-focus")][string]$Adapter = "stock",
+    [switch]$ShortRoles,
     [switch]$Center
 )
 
@@ -96,21 +98,28 @@ if ($backend.Engine -ne 'Gufo' -or $backend.ApiUrl -ne 'http://127.0.0.1:18086/v
     throw 'The local Gufo Qwen4 service was not found.'
 }
 
-if ($Center) {
+if ($Center -or $Adapter -ne 'stock') {
     $props = Invoke-RestMethod 'http://127.0.0.1:18086/props' -TimeoutSec 5 -MaximumRedirection 0
     $expected = Join-Path $install 'models\Unbound-v1.3-Q8_0\Qwen4-35B-A3B-Unbound-Q8_0-00001-of-00002.gguf'
     $slots = @(Invoke-RestMethod 'http://127.0.0.1:18086/slots' -TimeoutSec 5 -MaximumRedirection 0 | ForEach-Object {$_})
     if ($slots.Count -ne 1 -or $slots[0].n_ctx -ne 1048576) { throw 'Qwen4 full window is not ready.' }
     $registered = Invoke-RestMethod 'http://127.0.0.1:18086/lora-adapters' -TimeoutSec 5 -MaximumRedirection 0
-    if ($props.model_alias -ne 'atomic-qwen4' -or $props.model_path -ine $expected -or
-        @($registered | Where-Object { $null -eq $_.scale -or [double]$_.scale -ne 0 }).Count) {
-        throw 'Qwen4 base profile changed. Reopen from Qwen4 Center.'
+    if ($props.model_alias -ne 'atomic-qwen4' -or $props.model_path -ine $expected) {
+        throw 'Qwen4 모델 경로가 바뀌었습니다. 서버를 확인하세요.'
+    }
+    if ($Adapter -ne 'stock') {
+        $files = @{ 'r16'='Unbound-code-agent-r16-s025.gguf'; 'v2-r32'='Unbound-v13-code-agent-v2-r32.gguf';
+            'v3-main'='Unbound-v13-code-agent-v3-main-r64.gguf'; 'v3-focus'='Unbound-v13-code-agent-v3-focus-r64.gguf' }
+        $target = Join-Path (Join-Path $env:LOCALAPPDATA 'q4adapter') $files[$Adapter]
+        $entryRows = @($registered | Where-Object { $_.path -ieq $target -and $null -ne $_.id -and $null -ne $_.scale })
+        if ($entryRows.Count -ne 1) { throw '선택한 Qwen4 어댑터를 등록한 서버가 필요합니다.' }
+        Write-Host "LoRA $Adapter · 등록 ID $($entryRows[0].id) · 요청 배율 1 · 실제 적용 여부는 엔진 확인 필요"
     }
 }
 Push-Location -LiteralPath $location.FullName
 try {
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
-    $host.UI.RawUI.WindowTitle = if ($Center) { 'Qwen4 · 원본 · HIGH · YOLO' } else { 'Qwen Code · 로컬 Qwen4 Q8' }
+    $host.UI.RawUI.WindowTitle = "Qwen4 · $Adapter · HIGH · $Mode"
     $options = @(
         $entry, '--model', 'atomic-qwen4', '--approval-mode', $Mode,
         '--advisor', 'off', '--workflow-mode', 'off'
@@ -122,13 +131,15 @@ try {
     $harnessDir = Join-Path $PSScriptRoot 'local-harness'
     $preload = Join-Path $harnessDir 'startup.mjs'
     $savedEnv = @{}
-    foreach ($item in 'Q4H_STORE','Q4H_SESSION','Q4H_MODE','Q4H_FIXED_HIGH','QWEN_CODE_MAX_OUTPUT_TOKENS','Q4H_COLUMNS','Q4H_FIXTURE','Q4H_FIXTURE_ORIGIN') {
+    foreach ($item in 'Q4H_STORE','Q4H_SESSION','Q4H_MODE','Q4H_FIXED_HIGH','Q4H_ADAPTER','Q4H_SHORT_ROLES','QWEN_CODE_MAX_OUTPUT_TOKENS','Q4H_COLUMNS','Q4H_FIXTURE','Q4H_FIXTURE_ORIGIN') {
         $savedEnv[$item] = [Environment]::GetEnvironmentVariable($item,'Process')
     }
     try {
         $env:Q4H_STORE = Join-Path $harnessDir 'state'
         $env:Q4H_SESSION = [guid]::NewGuid().ToString('N')
         $env:Q4H_MODE = $Mode
+        $env:Q4H_ADAPTER = $Adapter.ToLowerInvariant()
+        $env:Q4H_SHORT_ROLES = if ($ShortRoles) { '1' } else { '0' }
         $env:Q4H_FIXED_HIGH = if ($Center) { '1' } else { '0' }
         [Environment]::SetEnvironmentVariable('QWEN_CODE_MAX_OUTPUT_TOKENS',$null,'Process')
         $env:Q4H_COLUMNS = [string]$Host.UI.RawUI.WindowSize.Width

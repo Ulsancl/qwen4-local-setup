@@ -45,16 +45,10 @@ public static class Hub {
   int trailing=value.Length-value.TrimEnd('\\').Length;
   return "\""+value+new string('\\',trailing)+"\"";
  }
- static T Read<T>(string address,bool clear=false){
+ static T Read<T>(string address){
   var req=(HttpWebRequest)WebRequest.Create(address);
   req.Proxy=null;req.AllowAutoRedirect=false;req.Timeout=4000;req.ReadWriteTimeout=4000;
-  if(clear){
-    if(address!=Url+"/lora-adapters")throw new InvalidOperationException();
-    req.Method="POST";req.ContentType="application/json";req.ContentLength=2;
-    using(var s=req.GetRequestStream())s.Write(new byte[]{91,93},0,2);
-  }
   using(var response=req.GetResponse())using(var reader=new StreamReader(response.GetResponseStream())){
-   if(clear)return default(T);
    return new JavaScriptSerializer().Deserialize<T>(reader.ReadToEnd());
   }
  }
@@ -72,24 +66,18 @@ public static class Hub {
    if(rows==null||rows.Any(x=>!x.ContainsKey("scale")||x["scale"]==null))throw new InvalidOperationException("모델의 학습 설정을 확인할 수 없습니다.");
    return rows.All(x=>Convert.ToDouble(x["scale"],System.Globalization.CultureInfo.InvariantCulture)==0.0);
  }
- static void EnsureBase(bool allowReset){
+ static void EnsureBase(bool terminal){
    if(!Owned())throw new InvalidOperationException("기존 서버의 모델과 실행 경로를 확인하세요.");
    var props=Read<Dictionary<string,object>>(Url+"/props");
    if(!Same((string)props["model_path"],ModelFile)||(string)props["model_alias"]!="atomic-qwen4")throw new InvalidOperationException("기존 서버가 Qwen4 원본과 일치하지 않습니다.");
-   if(OnBase())return;
-   if(!allowReset)throw new InvalidOperationException("실행 시 원본으로 전환합니다.");
-   var slots=Read<Dictionary<string,object>[]>(Url+"/slots");
-   if(slots==null||slots.Length==0||slots.Any(x=>!Object.Equals(x["is_processing"],false))||!Owned())
-     throw new InvalidOperationException("기존 응답이 끝난 뒤 다시 실행하세요.");
-   Read<object>(Url+"/lora-adapters",true);
-   if(!OnBase())throw new InvalidOperationException("원본으로 전환하지 못했습니다.");
+   if(!OnBase()&&!terminal)throw new InvalidOperationException("서버 기본값이 원본이 아닙니다. 채팅은 원본 서버에서 여세요.");
  }
  static string Probe(){
    if(Owned(true))return "다음 실행 시 기존 요청 종료 확인 후 1,048,576토큰으로 전환";
    if(!Owned())return "대기 중  ·  실행하면 서버가 시작됩니다";
    EnsureBase(false);return "8060S 연결됨  ·  원본  ·  HIGH";
  }
- static void Ensure(){
+ static void Ensure(bool terminal){
    if(Owned(true)&&Read<Dictionary<string,object>[]>(Url+"/slots").Any(s=>!Object.Equals(s["is_processing"],false)))throw new InvalidOperationException("진행 중인 응답이 끝난 후 다시 실행하세요.");
    if(!Owned()&&!Owned(true)&&new[]{"gufo","gufo-turbo","llama-server"}.Any(n=>Process.GetProcessesByName(n).Length>0))
       throw new InvalidOperationException("다른 로컬 엔진이 실행 중입니다. 종료 후 다시 시도하세요.");
@@ -100,16 +88,16 @@ public static class Hub {
     if(p==null||!p.WaitForExit(395000))throw new InvalidOperationException("준비가 지연되고 있습니다. 잠시 후 다시 확인하세요.");
     if(p.ExitCode!=0)throw new InvalidOperationException("Qwen4 시작 실패 · 다른 서버의 실행 상태와 메모리를 확인하세요.");
    }
-   EnsureBase(true);
+   EnsureBase(terminal);
    var verified=Read<Dictionary<string,object>[]>(Url+"/slots");
    if(verified==null||verified.Length!=1||Convert.ToInt32(verified[0]["n_ctx"])!=1048576)throw new InvalidOperationException("모델의 문맥 크기를 확인하세요.");
    var chat=Read<Dictionary<string,object>>(ChatUrl+"__gufo_chat__/status");
    if((string)chat["name"]!="atomic-qwen-gufo-chat"||Convert.ToInt32(chat["backendPort"])!=BackendPort)
       throw new InvalidOperationException("로컬 채팅 연결을 확인하세요.");
  }
- static ProcessStartInfo TerminalStart(string folder){
+ static ProcessStartInfo TerminalStart(string folder,string adapter,bool shortRoles){
    if(!File.Exists(Launcher))throw new FileNotFoundException("Qwen Code 실행 파일이 없습니다.");
-   var args=Prefix+QuotedArg(Launcher)+" -Project "+QuotedArg(folder)+" -Mode yolo -Center";
+   var args=Prefix+QuotedArg(Launcher)+" -Project "+QuotedArg(folder)+" -Mode yolo -Center -Adapter "+adapter+(shortRoles?" -ShortRoles":"");
    string wt=Path.Combine(Local,@"Microsoft\WindowsApps\wt.exe");
    if(File.Exists(wt)&&!folder.Contains(";")&&!folder.Contains("%"))
       return new ProcessStartInfo(wt,"-w new new-tab --title \"Qwen4 | HIGH | YOLO\" --suppressApplicationTitle "+QuotedArg(PS)+" "+args){UseShellExecute=true,WorkingDirectory=Atomic};
@@ -122,7 +110,7 @@ public static class Hub {
  static bool stopping;
  static int actionNumber;
  static void EnableActions(bool enabled){
-   foreach(var k in new[]{"Terminal","Chat","StopServer","Project","Browse"})
+   foreach(var k in new[]{"Terminal","Chat","StopServer","Project","Browse","Adapter","ShortRoles"})
      W<UIElement>(k).IsEnabled=enabled;
  }
  // Reject a replaced PID, stale launcher identity or a different executable.
@@ -223,16 +211,18 @@ public static class Hub {
    running=true;
    try{
      var where=terminal?Folder():null;
+     var adapter=new[]{"stock","r16","v2-r32","v3-main","v3-focus"}[W<ComboBox>("Adapter").SelectedIndex];
+     var shortRoles=W<CheckBox>("ShortRoles").IsChecked==true;
      EnableActions(false);
-     State(terminal?"원본 모델 준비 중  ·  준비되면 터미널을 엽니다":"채팅 준비 중  ·  원본 모델을 불러오고 있습니다");
-     await Task.Run((Action)Ensure);
+     State(terminal?"터미널 준비 중  ·  요청 "+adapter:"채팅 준비 중  ·  원본 모델을 불러오고 있습니다");
+     await Task.Run(()=>Ensure(terminal));
      if(closed)return;
      if(terminal&&Folder()!=where)throw new InvalidOperationException("작업 폴더를 다시 확인하세요.");
-     var start=terminal?TerminalStart(where):new ProcessStartInfo(ChatUrl){UseShellExecute=true};
+     var start=terminal?TerminalStart(where,adapter,shortRoles):new ProcessStartInfo(ChatUrl){UseShellExecute=true};
      using(var p=Process.Start(start)){if(terminal&&p==null)throw new IOException("터미널을 열지 못했습니다.");}
      launched=DateTime.UtcNow;
      if(terminal)try{Remember(where);}catch{State("터미널을 열었지만 폴더를 저장하지 못했습니다.",true);return;}
-     State(terminal?"터미널 실행  ·  전체 자동 승인":"로컬 채팅 열림  ·  원본 연결됨");
+     State(terminal?"터미널 실행 요청  ·  "+adapter+"  ·  전체 자동 승인":"로컬 채팅 열림  ·  원본 연결됨");
    }catch(Exception e){if(!closed)State(e.Message,true);}
    finally{
      if(!closed)EnableActions(true);

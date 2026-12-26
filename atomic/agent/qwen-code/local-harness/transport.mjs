@@ -1,4 +1,5 @@
 import {memoryKind,prepareMemory} from './background.mjs';
+import {setAdapter} from './profiles.mjs';
 import {foldReads,kvMeter,alignTools} from './kv.mjs';
 import fast from './fast.cjs';
 import rowHints from './q4-table-hint.cjs';
@@ -133,13 +134,13 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
   let localBody,meta,snapshot,aux,signal=init?.signal??input?.signal;
   try{
    const raw=init?.body??(input instanceof Request?await input.clone().text():null);
-   if(!raw||!(typeof raw==='string'||raw instanceof Uint8Array))return fetcher(input,init);
+   if(!raw||!(typeof raw==='string'||raw instanceof Uint8Array))throw Error('요청 본문 형식 오류');
    localBody=JSON.parse(typeof raw==='string'?raw:Buffer.from(raw).toString('utf8'));
-   if(localBody.model!=='atomic-qwen4'||!Array.isArray(localBody.messages))return fetcher(input,init);
-   const st=snapshot=load();if(st.project&&st.project!==root.key)return fetcher(input,init);
+   if(localBody.model!=='atomic-qwen4'||!Array.isArray(localBody.messages))throw Error('Qwen4 모델을 확인하세요.');
+   const st=snapshot=load();if(st.project&&st.project!==root.key)throw Error('Qwen4 작업 폴더가 바뀌었습니다.');
    aux=memoryKind(localBody);
    meta=prepare(localBody,cwd,st);
-  }catch{return fetcher(input,init)}
+  }catch(e){if(process.env.Q4H_ADAPTER)throw e;return fetcher(input,init)}
   // Preserve the original system message. After compaction, re-attach one fixed, local progress note to a visible user turn.
   const resume=snapshot;
   if(!aux&&resume.restoreContext&&!resume.finished&&resume.code&&resume.project===root.key){
@@ -153,6 +154,7 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
     if(!marker)remember(s=>s.turn===resume.turn?{...s,restoreKey:key,restoreUsed:true}:s)
    }
   }
+  await setAdapter(localBody,fetcher,origin,signal);
   const payload=JSON.stringify(localBody);
   const request={...init,body:payload,method:'POST',redirect:'error'};
   if(input instanceof Request){request.headers=new Headers(init?.headers??input.headers);request.signal=signal}
@@ -174,6 +176,7 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
   for(const [k,q] of pending)if(q.until<=start)pending.delete(k);
   const patch=values=>!aux&&remember(s=>s.request===stamp?{...s,...values}:s);
   if(!aux)remember(s=>({...s,project:root.key,request:stamp,busy:true,role:meta.role,budget:meta.budget,
+   adapterRequest:process.env.Q4H_ADAPTER||'',adapterId:localBody.lora?.[0]?.id??null,
    phase:'입력 처리',trimmed:meta.stats.trimmed+meta.stats.duplicates,charsSaved:meta.stats.charsSaved,
    duplicates:meta.stats.duplicates,started:start}));
   const owner=Symbol();
@@ -186,7 +189,14 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
   for(let i=0;i<2;i++){
    if(signal?.aborted){patch({busy:false,phase:'요청 취소'});signal.throwIfAborted()}
    err=null;reply=null;
-   try{reply=await fetcher(input,request)}catch(e){
+   try{
+    if(i&&process.env.Q4H_ADAPTER){
+     await setAdapter(localBody,fetcher,origin,signal);
+     request.body=JSON.stringify(localBody);
+     patch({adapterId:localBody.lora?.[0]?.id??null});
+    }
+    reply=await fetcher(input,request);
+   }catch(e){
     if(signal?.aborted||!retryable(e)){patch({busy:false,phase:signal?.aborted?'요청 취소':'통신 오류',interrupted:true});throw e}
     err=e;
    }

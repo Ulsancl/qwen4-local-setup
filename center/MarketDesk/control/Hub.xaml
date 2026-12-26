@@ -63,11 +63,21 @@
       <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
        <TextBlock Text="Qwen4" FontFamily="Segoe UI" Foreground="White" FontSize="37" FontWeight="SemiBold"/>
        <Border VerticalAlignment="Center" Background="#133A40" Margin="14,8,0,0" CornerRadius="5" Padding="8,2">
-        <TextBlock Text="원본  ·  Unbound v1.3" Foreground="#86F3DF" FontSize="13" FontWeight="SemiBold"/>
+        <TextBlock Text="Unbound v1.3" Foreground="#86F3DF" FontSize="13" FontWeight="SemiBold"/>
        </Border>
       </StackPanel>
-      <TextBlock Margin="1,4,0,0" Foreground="#B7C5D5" FontSize="14" Text="HIGH 추론   ·   Q8_0   ·   DFlash2   ·   Chrome IO + Computer IO" ToolTip="Qwen4 35B-A3B 원본을 추가 학습 가중치 없이 실행합니다. 남은 문맥 안에서 추론·생성에 별도 토큰 상한이 없습니다."/>
+      <TextBlock Margin="1,4,0,0" Foreground="#B7C5D5" FontSize="14" Text="HIGH 추론   ·   Q8_0   ·   DFlash2   ·   웹 채팅은 원본"/>
      </StackPanel>
+     <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,65,32,0" Background="#F2111C29" CornerRadius="8" Padding="14,10">
+      <StackPanel Width="240">
+       <TextBlock Text="터미널에서 요청할 모델" Foreground="White" FontWeight="SemiBold" FontSize="13"/>
+       <ComboBox x:Name="Adapter" SelectedIndex="0" Margin="0,6" Padding="6,3" FontSize="13" AutomationProperties.Name="터미널 어댑터">
+        <ComboBoxItem Content="원본"/><ComboBoxItem Content="r16 · 1차 저강도"/><ComboBoxItem Content="v2-r32 · 2차"/>
+        <ComboBoxItem Content="v3-main · 3차 전체"/><ComboBoxItem Content="v3-focus · 3차 집중"/>
+       </ComboBox>
+       <CheckBox x:Name="ShortRoles" Foreground="White" FontSize="13" Content="계획·검토만 짧게 추론 (LOW)" ToolTip="계획 512토큰, 검토 768토큰으로 추론을 제한합니다. 본문은 HIGH를 유지합니다."/>
+      </StackPanel>
+     </Border>
     </Grid> 
     <Grid Grid.Row="1" Margin="32,22,32,20">
      <Grid.RowDefinitions><RowDefinition Height="29"/><RowDefinition Height="45"/><RowDefinition Height="22"/><RowDefinition Height="56"/><RowDefinition Height="*"/></Grid.RowDefinitions>
