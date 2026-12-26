@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko" data-model="qwen">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Qwen4 · 실행 설정 비교</title>
+  <link rel="icon" type="image/svg+xml" href="plan/mark.svg">
+  <link rel="stylesheet" href="plan/view.css">
+  <link rel="stylesheet" href="plan/compare.css">
+  <script defer src="plan/profiles.js"></script>
+  <script defer src="plan/compare.js"></script>
+</head>
+<body class="compare">
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><img width="34" height="34" alt="" src="plan/mark.svg"><strong>Qwen4</strong><span>실행 설정</span></div>
+      <a href="Plan.html" class="back">← 설치 계획</a>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>계산과 설정 비교를 사용하려면 JavaScript를 켜세요.</noscript>
+    <section class="summary" aria-labelledby="title">
+      <div class="hero">
+        <div class="identity">
+          <p class="tag">QWEN4 <span> / </span> UNBOUND Q8_0</p>
+          <h1 id="title">문맥 크기 비교</h1>
+          <p class="spec">제어센터의 기본 엔진은 Gufo입니다. Vulkan 설정은 별도 실행 경로에서 사용합니다.</p>
+        </div>
+        <span class="art-frame"><img class="art" src="plan/art.svg" alt=""></span>
+      </div>
+      <div class="budget">
+        <div class="edit">
+          <div class="split">
+            <h2>예상 토큰 수</h2>
+            <button type="button" id="restore">예시로 초기화</button>
+          </div>
+          <label for="request">대화와 입력</label>
+          <input id="request" type="text" inputmode="numeric" value="49,152" maxlength="12" aria-describedby="usage problem" autocomplete="off">
+          <label for="reply">응답에 남길 분량</label>
+          <input id="reply" type="text" inputmode="numeric" value="12,288" maxlength="12" aria-describedby="usage problem" autocomplete="off">
+          <p role="alert" id="problem"></p>
+          <p id="usage">입력에는 이전 대화, 시스템 지시와 메시지 서식까지 포함하세요. 직접 입력한 토큰 수를 기준으로 계산합니다.</p>
+        </div>
+        <div class="figures">
+          <div class="scale">
+            <b>저장소 기본값</b>
+            <ul aria-label="막대 범례">
+              <li>입력</li><li>응답</li><li>여유</li>
+            </ul>
+          </div>
+          <div id="meters"></div>
+          <p id="progress" role="status" aria-atomic="true"></p>
+        </div>
+      </div>
+    </section>
+    <section aria-labelledby="inspect-title" class="inspect">
+      <div class="inspect-top">
+        <h2 id="inspect-title">설정 파일 대조</h2>
+        <div class="actions">
+          <input type="file" id="local" hidden>
+          <button id="clear" type="button" hidden>결과 지우기</button>
+          <button id="choose" type="button" class="primary">파일 선택</button>
+        </div>
+      </div>
+      <p>기본 설치 폴더 <code>%LOCALAPPDATA%\AtomicChat-Qwen4</code>에서 아래 파일 중 하나를 선택하세요. 64 KiB 이하의 UTF-8 파일을 읽습니다.</p>
+      <p role="alert" id="invalid"></p>
+      <p role="status" id="status" aria-atomic="true"></p>
+      <div class="references" id="references"></div>
+      <p>선택한 파일의 표시 항목만 대조합니다. 파일명 일치로 가중치 무결성이나 현재 서버 실행 여부를 확인할 수 없습니다. 위 그래프는 계속 저장소 기본값을 사용합니다.</p>
+    </section>
+    <footer>
+      <p>제어센터 소스는 원본 Q8 모델과 어댑터 강도 0을 확인합니다. 첨부된 어댑터 파일은 이 비교에서 적용하지 않습니다.</p>
+      <p>파일은 브라우저에서만 읽습니다. 원본·입력값을 저장하거나 전송하지 않으며 모델과 서버를 실행하지 않습니다.</p>
+    </footer>
+  </main>
+</body>
+</html>

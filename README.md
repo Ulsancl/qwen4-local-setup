@@ -4,6 +4,12 @@
 
 ![Qwen4 제어센터](docs/Layout-0.png)
 
+## 제어센터와 Vulkan의 실행 설정 비교
+
+저장소를 내려받은 뒤 [Profile.html](Profile.html)을 열거나 설치 계획에서 **실행 설정 비교**를 누르세요. 대화·입력과 응답에 쓸 토큰 수를 넣으면 Gufo와 Vulkan의 기본 문맥에서 여유 또는 초과분을 계산합니다. 설정 파일 두 개를 한 개씩 골라 기준값과 대조할 수도 있습니다. 서버에 접속하거나 모델을 전환하지 않습니다.
+
+현재 [제어센터 소스](center/MarketDesk/control/Hub.cs)는 Q8 원본과 어댑터 강도 0을 확인합니다. `q4adapter/`의 포함 여부와 실행 모델을 구분하세요. 경로와 엔진 선택은 [실행 설정 안내](docs/모델선택-사용법.md)에 정리했습니다. 제어센터를 쓰려면 Windows의 기본 `%LOCALAPPDATA%` 위치를 유지하세요.
+
 ## 설치 전에 전송량 확인하기
 
 [Plan.html](Plan.html)을 **저장소의 `plan/` 폴더와 함께** 내려받고 브라우저에서 여세요. 서버나 별도 패키지 없이 작동합니다. v1.0.0 기준 새 설치는 릴리스 파일 36개, 약 **57.63 GiB**를 받습니다. Qwen4 본체는 두 파일로 구성됩니다. 각 파일의 파트를 따로 병합합니다.
@@ -41,7 +47,7 @@
 
 ```powershell
 node plan/build.cjs --check
-node --test tests/plan.test.cjs
+node --test tests/plan.test.cjs tests/profiles.test.cjs
 powershell -NoProfile -File .\tests\measure.ps1
 ```
 

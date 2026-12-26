@@ -304,3 +304,11 @@ dialog button { width: 100%; margin-top: 10px }
   .art, #distribution, .pieces { display: none }
   button[aria-pressed=true] { outline: 2px solid Highlight; outline-offset: 1px }
 }
+
+.profiles-link { flex: none; color: var(--accent); text-underline-offset: .24em; font-weight: 680; padding: 8px 2px }
+.profiles-link span { display: inline }
+@media (max-width: 610px) {
+  .hint { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; align-items: center }
+  .hint > span { grid-row: 1; grid-column: 1 / -1 }
+  .profiles-link { justify-self: start; font-size: 13px }
+}
