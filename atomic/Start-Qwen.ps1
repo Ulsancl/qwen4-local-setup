@@ -225,6 +225,15 @@ try {
     if ($ChooseQuant) { $Quant = 'Q8' }
     $server = Invoke-QwenLocked {
         $target = if ($Quant) { $Quant.ToUpperInvariant() } else { Get-QwenSelection }
+        # A fresh Gufo installation may not contain the separate Vulkan weights.
+        # Check before stopping a working engine. Reusing a ready worker does
+        # not require reloading its model from disk.
+        if ($Vulkan -or $target -ne 'Q8') {
+            $current = Get-QwenProcess
+            if (-not $current -or (Wait-QwenReady $current) -ne $target) {
+                Assert-QwenFiles $target
+            }
+        }
         $restoreFlash = Stop-FlashForQwen
         try {
             if ($target -eq 'Q8' -and -not $Vulkan) { return Open-DefaultGufo }
