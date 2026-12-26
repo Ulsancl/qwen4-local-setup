@@ -2,3 +2,4 @@
 *.downloading
 *.merging
 download-cache/
+/plan-local.json

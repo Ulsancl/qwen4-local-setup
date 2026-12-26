@@ -5,6 +5,8 @@ param(
     [string]$DocsLookupDir = (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "ChatGPT\로컬 모델\검색자료"),
     [string]$CodexIoRoot = (Join-Path $env:USERPROFILE "Tools\codex-io\v1.0.0"),
     [switch]$RegisterChromeIo,
+    [switch]$PlanOnly,
+    [switch]$PlanJson,
     [switch]$SkipShortcuts,
     [switch]$KeepChunks
 )
@@ -222,6 +224,18 @@ $marketDeskDir = Join-Path $LocalAppDataRoot 'QwenMarketDesk'
 $defaultWorkDir = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Qwen4 작업'
 $modelsRoot = Split-Path -Parent $DocsLookupDir
 
+$manifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
+$tempDl = Join-Path $atomicDir 'state\download-cache'
+$targetRoots = @{
+    'atomic'   = $atomicDir
+    'codex_io' = $CodexIoRoot
+}
+if ($PlanOnly -or $PlanJson) {
+    & (Join-Path $PSScriptRoot 'plan\Measure-Download.ps1') -ManifestPath $manifestPath `
+        -TargetRoots $targetRoots -TempDownloadDir $tempDl -AsJson:$PlanJson
+    return
+}
+
 Write-Step "Qwen4 로컬 모델 & Qwen Code 하네스 설치 시작"
 Write-Host "  AtomicChat-Qwen4 : $atomicDir"
 Write-Host "  LoRA 어댑터      : $adapterDir"
@@ -241,12 +255,7 @@ Copy-Item -Path (Join-Path $PSScriptRoot 'atomic\*') -Destination $atomicDir -Re
 Copy-Item -Path (Join-Path $PSScriptRoot 'q4adapter\*') -Destination $adapterDir -Recurse -Force
 Copy-Item -Path (Join-Path $PSScriptRoot 'center\*') -Destination $CenterInstallDir -Recurse -Force
 
-$manifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
-$tempDl = Join-Path $atomicDir 'state\download-cache'
-Install-ReleaseItems -ManifestPath $manifestPath -TargetRoots @{
-    'atomic'   = $atomicDir
-    'codex_io' = $CodexIoRoot
-} -TempDownloadDir $tempDl -KeepChunks:$KeepChunks
+Install-ReleaseItems -ManifestPath $manifestPath -TargetRoots $targetRoots -TempDownloadDir $tempDl -KeepChunks:$KeepChunks
 
 if (-not $KeepChunks -and (Test-Path -LiteralPath $tempDl)) {
     Remove-Item -LiteralPath $tempDl -Recurse -Force -ErrorAction SilentlyContinue

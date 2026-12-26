@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko" data-model="qwen">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+  <title>Qwen4 · 설치 계획</title>
+  <link href="plan/mark.svg" rel="icon" type="image/svg+xml">
+  <link href="plan/view.css" rel="stylesheet">
+  <script defer src="plan/release.js"></script>
+  <script defer src="plan/profile.js"></script>
+  <script defer src="plan/estimate.js"></script>
+  <script defer src="plan/view.js"></script>
+</head>
+<body>
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="load" viewBox="0 0 24 24"><path d="M3 10v10h18V10M12 15V3M7 8l5-5 5 5"/></symbol>
+    <symbol id="save" viewBox="0 0 24 24"><path d="M3 16v4h18v-4M12 16V3m-5 8 5 5 5-5"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
+    <symbol id="revert" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 2 7"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5q0-2 2-2h10q1.5 0 1.5 2"/></symbol>
+    <symbol id="speed" viewBox="0 0 24 24"><path d="M4 19a10 10 0 1 1 16 0ZM12 14l5-6"/><circle cx="12" cy="14" r="1.4"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></symbol>
+    <symbol id="main" viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5Zm0 0v10l9 5 9-5V7m-9 5v10"/></symbol>
+    <symbol id="aux" viewBox="0 0 24 24"><path d="M12 2 2 8l10 6 10-6ZM2 12l10 6 10-6M2 16l10 6 10-6"/></symbol>
+    <symbol id="tools" viewBox="0 0 24 24"><path d="M2 8h20M2 16h20M7 2v3M17 2v3M7 19v3M17 19v3"/><rect x="4" y="5" width="16" height="14" rx="2"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 6 0c0 2-3 2-3 5m0 3h.01"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+  </svg>
+  <a class="skip" href="#files">파일 구성으로 이동</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <img src="plan/mark.svg" alt="" width="34" height="34">
+        <strong>설치 계획</strong><span id="release"></span>
+      </div>
+      <div class="actions">
+        <input type="file" id="report" accept=".json,application/json" hidden>
+        <button id="import" type="button"><svg aria-hidden="true"><use href="#load"/></svg>점검 결과<span class="wide"> 불러오기</span></button>
+        <button id="export" class="primary" type="button"><svg aria-hidden="true"><use href="#save"/></svg>표 저장</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>용량 계산을 사용하려면 JavaScript를 켜고 Plan.html을 다시 여세요.</noscript>
+    <div id="message" role="alert"></div>
+    <section class="summary" aria-labelledby="title">
+      <div class="hero">
+        <div class="identity">
+          <p class="tag">WINDOWS <span> / </span> LOCAL MODEL</p>
+          <h1 id="title">Qwen4</h1>
+          <p class="spec"><span>Unbound v1.3</span>  ·  <span>35B-A3B</span>  ·  <span>Q8_0</span>  ·  <span>Gufo</span></p>
+        </div>
+        <span class="art-frame"><img class="art" src="plan/art.svg" alt=""></span>
+      </div>
+      <div class="dashboard">
+        <div class="estimate">
+          <div class="metrics">
+            <div>
+              <p><svg aria-hidden="true"><use href="#save"/></svg>남은 전송량</p>
+              <strong id="bytes"></strong>
+            </div>
+            <div>
+              <p><svg aria-hidden="true"><use href="#clock"/></svg>예상 시간</p>
+              <strong id="time"></strong>
+            </div>
+          </div>
+          <div id="distribution" aria-hidden="true"></div>
+          <ul id="legend" aria-label="구성별 남은 전송량"></ul>
+          <div id="announcement" class="sr" role="status" aria-atomic="true"></div>
+        </div>
+        <div class="connection">
+          <div class="split">
+            <label for="rate"><svg aria-hidden="true"><use href="#speed"/></svg>내려받기 속도</label>
+            <span id="conversion"></span>
+          </div>
+          <div class="rate-field">
+            <input id="rate" inputmode="decimal" maxlength="16" value="100" aria-describedby="rate-error" autocomplete="off" spellcheck="false">
+            <select id="unit" aria-label="속도 단위"><option>Mbps</option><option>MB/s</option></select>
+          </div>
+          <p id="rate-error" role="alert"></p>
+          <div id="presets" role="group" aria-label="속도 선택">
+            <button data-bits="50000000">50 Mbps</button>
+            <button data-bits="100000000">100 Mbps</button>
+            <button data-bits="500000000">500 Mbps</button>
+            <button data-bits="1000000000">1 Gbps</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="hint">
+      <span>전송 시간은 입력 속도가 유지될 때의 추정값입니다. 검증·병합·압축 해제에는 별도의 시간과 공간이 필요합니다.</span>
+      <button id="how"><svg aria-hidden="true"><use href="#help"/></svg>내 PC 점검 방법</button>
+    </div>
+    <section id="files" aria-labelledby="list-title" tabindex="-1">
+      <div class="section-title">
+        <h2 id="list-title">파일 구성</h2>
+        <p id="mode"></p>
+        <button id="reset"><svg aria-hidden="true"><use href="#revert"/></svg>새 설치 기준으로</button>
+      </div>
+      <div class="controls">
+        <div id="filters" role="group" aria-label="파일 종류">
+          <button data-type="all" aria-pressed="true">전체</button>
+          <button data-type="model" aria-pressed="false">모델</button>
+          <button data-type="archive" aria-pressed="false">런타임</button>
+        </div>
+        <p id="totals"></p>
+      </div>
+      <p id="note"></p>
+      <div id="groups"></div>
+      <p id="group-hint">Qwen4 본체는 두 파일로 구성됩니다. 각 파일의 파트를 따로 병합합니다.</p>
+    </section>
+    <footer>
+      <p>목록을 펼치면 파일별 크기와 기준 SHA-256을 볼 수 있습니다. 표 저장은 모든 항목을 포함합니다.</p>
+      <p>이 페이지는 로컬에서만 계산합니다. 설치를 실행하거나 입력을 저장하지 않습니다.</p>
+    </footer>
+  </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">내 PC에서 점검하기</h2>
+    <p>저장소를 내려받은 Windows PC에서 설치 폴더를 확인합니다. 웹 화면만 있는 경우에는 보유할 파일을 직접 선택해 보세요.</p>
+    <ol>
+      <li>설치 저장소의 루트에서 PowerShell을 엽니다.</li>
+      <li>아래 명령으로 결과를 <code>plan-local.json</code>에 저장합니다. 경로 옵션이 있다면 <code>-PlanJson</code> 뒤에 지정하세요. 이미 같은 이름의 파일이 있으면 새 파일명을 쓰세요.</li>
+    </ol>
+    <code class="command">.\Setup.cmd -PlanJson | Set-Content -Encoding UTF8 .\plan-local.json</code>
+    <p>명령은 모델과 캐시의 해시를 읽어 대용량 파일에서 오래 걸릴 수 있습니다. 파일로 남기지 않으려면 <code>.\Setup.cmd -PlanOnly</code>로 화면에서만 확인하세요.</p>
+    <p>창을 닫고 ‘점검 결과’에서 JSON을 고르거나 이 화면에 끌어다 놓으세요. 설치 표식은 해시 확인과 다릅니다.</p>
+    <form method="dialog"><button class="primary" autofocus>닫기</button></form>
+  </dialog>
+  <div id="drop" hidden>점검 JSON 한 개를 놓으세요.</div>
+  <div id="toast" role="status"></div>
+</body>
+</html>
