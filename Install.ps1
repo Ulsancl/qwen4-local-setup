@@ -162,6 +162,68 @@ function Expand-MissingRuntime([string]$ZipPath, [string]$Root) {
     }
 }
 
+function Test-ChromeHostPath([string]$ManifestPath) {
+    if (-not [IO.File]::Exists($ManifestPath)) { return $false }
+    try {
+        $obj = [IO.File]::ReadAllText($ManifestPath) | ConvertFrom-Json -ErrorAction Stop
+        $hostPath = $obj.path
+        if ($hostPath -isnot [string] -or [string]::IsNullOrWhiteSpace($hostPath)) { return $false }
+        # Chrome on Windows also accepts paths relative to the manifest.
+        if (-not [IO.Path]::IsPathRooted($hostPath)) {
+            $hostPath = Join-Path ([IO.Path]::GetDirectoryName($ManifestPath)) $hostPath
+        }
+        return [IO.File]::Exists($hostPath)
+    } catch { return $false }
+}
+
+function Initialize-ChromeManifest([string]$ZipPath, [string]$Root) {
+    $dist = Join-Path $Root 'chrome-io\dist'
+    $manifestPath = Join-Path $dist 'com.local.chrome_io.json'
+    if (Test-ChromeHostPath $manifestPath) { return }
+    foreach ($item in @($Root, (Join-Path $Root 'chrome-io'), $dist, $manifestPath)) {
+        if (Test-InstallLink $item) { throw "Linked Chrome IO path: $item" }
+    }
+
+    # Extraction can be interrupted before this step. Only repair an exact copy
+    # of the template from the verified archive, never a user's edited JSON.
+    $zip = [IO.Compression.ZipFile]::OpenRead($ZipPath)
+    try {
+        $templateHash = $null
+        $hostPath = $null
+        foreach ($entry in $zip.Entries) {
+            $rel = $entry.FullName.Replace('\', '/') -replace '^\./', ''
+            if ($rel -eq 'chrome-io/dist/com.local.chrome_io.json') {
+                $stream = $entry.Open()
+                try { $templateHash = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+                finally { $stream.Dispose() }
+            } elseif ($rel -match '^chrome-io/dist/chrome-io-host-[^/]+\.exe$') {
+                $hostPath = [IO.Path]::GetFullPath((Join-Path $Root $rel))
+            }
+        }
+    } finally { $zip.Dispose() }
+
+    if (-not $templateHash) { throw 'Missing Chrome IO manifest in the archive.' }
+    if ((Get-Sha256Hex $manifestPath) -ne $templateHash) {
+        Write-Warning "Custom Chrome IO manifest preserved. Check its host path: $manifestPath"
+        return
+    }
+    if (-not [IO.File]::Exists($hostPath) -or (Test-InstallLink $hostPath)) {
+        throw 'Missing or linked Chrome IO host.'
+    }
+    $obj = [IO.File]::ReadAllText($manifestPath) | ConvertFrom-Json -ErrorAction Stop
+    $obj.path = $hostPath
+    $temp = Join-Path $dist ([IO.Path]::GetRandomFileName())
+    $backup = Join-Path $dist ([IO.Path]::GetRandomFileName())
+    try {
+        [IO.File]::WriteAllText($temp, ($obj | ConvertTo-Json -Depth 20), [Text.UTF8Encoding]::new($false))
+        if ((Get-Sha256Hex $manifestPath) -ne $templateHash) { throw 'Chrome IO manifest changed during setup.' }
+        [IO.File]::Replace($temp, $manifestPath, $backup)
+        [IO.File]::Delete($backup)
+    } finally {
+        if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) }
+    }
+}
+
 function Install-ReleaseItems {
     param(
         [Parameter(Mandatory)][string]$ManifestPath,
@@ -182,7 +244,12 @@ function Install-ReleaseItems {
         $destDir = if ($arch.dest_subdir) { Join-Path $targetRoot $arch.dest_subdir } else { $targetRoot }
         $markerFile = if ($arch.check_file) { Join-Path $destDir $arch.check_file } else { $null }
         $shared = $arch.asset -in @('qwen4-agent-tools.zip', 'mistral-shared-agent-tools.zip')
+        $chrome = $arch.target_root -eq 'codex_io'
         $installed = if ($shared) { Test-SharedTools $destDir $arch.asset }
+                     elseif ($chrome) {
+                         (Test-Path -LiteralPath $markerFile -PathType Leaf) -and
+                             (Test-ChromeHostPath (Join-Path $destDir 'chrome-io\dist\com.local.chrome_io.json'))
+                     }
                      else { $markerFile -and (Test-Path -LiteralPath $markerFile) }
         if ($installed) {
             Write-Host "  [건너뜀] 이미 설치됨: $($arch.name) -> $destDir" -ForegroundColor DarkGray
@@ -209,6 +276,7 @@ function Install-ReleaseItems {
             if (-not (Test-SharedTools $destDir $arch.asset)) { throw "압축 파일에 필수 공유 도구가 없습니다. $($arch.asset)" }
         } else {
             Expand-MissingRuntime $zipPath $destDir
+            if ($chrome) { Initialize-ChromeManifest $zipPath $destDir }
         }
         if (-not $KeepChunks) {
             Remove-Item -LiteralPath $zipPath -Force -ErrorAction SilentlyContinue
@@ -422,7 +490,6 @@ Copy-InitialTree (Join-Path $PSScriptRoot 'q4adapter') $adapterDir
 Copy-InitialTree (Join-Path $PSScriptRoot 'center') $CenterInstallDir
 
 $chromeManifest = Join-Path $CodexIoRoot 'chrome-io\dist\com.local.chrome_io.json'
-$keepChromeManifest = Test-Path -LiteralPath $chromeManifest
 $manifestPath = Join-Path $PSScriptRoot 'release-manifest.json'
 $tempDl = Join-Path $atomicDir 'state\download-cache'
 Install-ReleaseItems -ManifestPath $manifestPath -TargetRoots @{
@@ -452,21 +519,14 @@ Write-TemplatedFile -TemplatePath (Join-Path $atomicDir 'server.args.template') 
 Write-TemplatedFile -TemplatePath (Join-Path $atomicDir 'agent\qwen-code\state\settings.json.template') -DestPath (Join-Path $atomicDir 'agent\qwen-code\state\settings.json') -Tokens $tokens
 Write-TemplatedFile -TemplatePath (Join-Path $atomicDir 'agent\github\qwen.gitconfig.template') -DestPath (Join-Path $atomicDir 'agent\github\qwen.gitconfig') -Tokens $tokens
 
-# Patch Chrome IO native messaging host manifest for this PC's username/path
-if (Test-Path -LiteralPath $chromeManifest) {
-    $hostExe = Get-ChildItem -LiteralPath (Join-Path $CodexIoRoot 'chrome-io\dist') -Filter 'chrome-io-host-*.exe' | Select-Object -First 1
-    if ($hostExe) {
-        if (-not $keepChromeManifest) {
-            $cmObj = Get-Content -LiteralPath $chromeManifest -Raw -Encoding UTF8 | ConvertFrom-Json
-            $cmObj.path = $hostExe.FullName
-            [System.IO.File]::WriteAllText($chromeManifest, ($cmObj | ConvertTo-Json -Depth 5), [System.Text.UTF8Encoding]::new($false))
-        }
-        if ($RegisterChromeIo) {
-            $regKey = 'HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.local.chrome_io'
-            $null = New-Item -Path $regKey -Force
-            Set-ItemProperty -Path $regKey -Name '(Default)' -Value $chromeManifest
-            Write-Host "  Chrome IO Native Messaging 레지스트리 등록 완료" -ForegroundColor Green
-        }
+if ($RegisterChromeIo) {
+    if (Test-ChromeHostPath $chromeManifest) {
+        $regKey = 'HKCU:\Software\Google\Chrome\NativeMessagingHosts\com.local.chrome_io'
+        $null = New-Item -Path $regKey -Force
+        Set-ItemProperty -Path $regKey -Name '(Default)' -Value $chromeManifest
+        Write-Host "  Chrome IO Native Messaging 레지스트리 등록 완료" -ForegroundColor Green
+    } else {
+        Write-Warning "Chrome IO was not registered. Check the host path in $chromeManifest"
     }
 }
 

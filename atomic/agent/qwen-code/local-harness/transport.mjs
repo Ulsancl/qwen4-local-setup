@@ -86,7 +86,7 @@ export function prepare(body,cwd,st){
 function remember(fn){try{update(fn)}catch{}}
 function retryable(err){
  if(err?.name==='AbortError'||err?.name==='TimeoutError')return false;
- return ['ECONNRESET','ECONNREFUSED','EPIPE','UND_ERR_SOCKET','UND_ERR_CONNECT_TIMEOUT','ENETUNREACH'].includes(err?.cause?.code||err?.code);
+ return ['ECONNRESET','ECONNREFUSED','EPIPE','UND_ERR_SOCKET','UND_ERR_CONNECT_TIMEOUT','ENETUNREACH','Q4H_ADAPTER_UNAVAILABLE'].includes(err?.cause?.code||err?.code);
 }
 async function ready(fetcher,url,signal){
  try{
@@ -154,7 +154,8 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
     if(!marker)remember(s=>s.turn===resume.turn?{...s,restoreKey:key,restoreUsed:true}:s)
    }
   }
-  await setAdapter(localBody,fetcher,origin,signal);
+  // A restart may assign a new numeric id to the same requested adapter.
+  const adapter=process.env.Q4H_ADAPTER;
   const payload=JSON.stringify(localBody);
   const request={...init,body:payload,method:'POST',redirect:'error'};
   if(input instanceof Request){request.headers=new Headers(init?.headers??input.headers);request.signal=signal}
@@ -165,7 +166,7 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
   // Abort belongs to the caller; no retry or token budget is added here.
   if(aux?.delay)await sleep(aux.delay,undefined,{signal:signal||undefined});
   if(signal?.aborted)signal.throwIfAborted();
-  const stamp=hashing(payload),start=Date.now();let retries=0;
+  const stamp=hashing(adapter?adapter+'|'+payload:payload),start=Date.now();let retries=0;
   const operation=snapshot.turn?hashing(snapshot.turn+'|'+stamp):stamp;
   if(active.has(operation))return new Response(JSON.stringify({error:{type:'duplicate_request',message:'동일한 요청을 이미 처리 중입니다. 새 실행은 보류했습니다.'}}),{status:409,headers:{'content-type':'application/json'}});
   const prev=pending.get(stamp);
@@ -176,7 +177,7 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
   for(const [k,q] of pending)if(q.until<=start)pending.delete(k);
   const patch=values=>!aux&&remember(s=>s.request===stamp?{...s,...values}:s);
   if(!aux)remember(s=>({...s,project:root.key,request:stamp,busy:true,role:meta.role,budget:meta.budget,
-   adapterRequest:process.env.Q4H_ADAPTER||'',adapterId:localBody.lora?.[0]?.id??null,
+   adapterRequest:adapter||'',adapterId:adapter?null:localBody.lora?.[0]?.id??null,
    phase:'입력 처리',trimmed:meta.stats.trimmed+meta.stats.duplicates,charsSaved:meta.stats.charsSaved,
    duplicates:meta.stats.duplicates,started:start}));
   const owner=Symbol();
@@ -190,8 +191,9 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
    if(signal?.aborted){patch({busy:false,phase:'요청 취소'});signal.throwIfAborted()}
    err=null;reply=null;
    try{
-    if(i&&process.env.Q4H_ADAPTER){
-     await setAdapter(localBody,fetcher,origin,signal);
+    if(adapter){
+     await setAdapter(localBody,fetcher,origin,signal,adapter);
+     signal?.throwIfAborted();
      request.body=JSON.stringify(localBody);
      patch({adapterId:localBody.lora?.[0]?.id??null});
     }
@@ -206,7 +208,7 @@ export function adaptFetch(fetcher,{origin=local,cwd=process.cwd(),delays=timers
    patch({phase:'서버 응답 대기',busy:true});
    try{
     for(const ms of delays){
-     await sleep(ms,undefined,{signal});
+     await sleep(ms,undefined,{signal:signal||undefined});
      if(await ready(fetcher,origin,signal)){online=true;break}
     }
     if(signal?.aborted)signal.throwIfAborted();

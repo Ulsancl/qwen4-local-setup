@@ -19,6 +19,10 @@ if (@($listeners | Where-Object Port -eq $Port).Count) {
         $identity = [IO.File]::ReadAllText($marker) | ConvertFrom-Json
         $server = Get-Process -Id $identity.pid -ErrorAction SilentlyContinue
         if ($server -and $server.Path -eq $exePath -and $server.StartTime.ToUniversalTime().Ticks.ToString() -eq $identity.startedTicks) {
+            if ($identity.model -isnot [string] -or $identity.model -ine $modelPath -or
+                ($identity.port -isnot [int] -and $identity.port -isnot [long]) -or $identity.port -ne $Port) {
+                throw 'Different running model or port. No change was made.'
+            }
             $models = Invoke-RestMethod "$localUrl/v1/models" -TimeoutSec 5
             if ($models.data.id -contains 'atomic-qwen4') {
                 if ($identity.context -eq 1048576 -and $identity.windowProfile -eq 'q4-full-v1') {
