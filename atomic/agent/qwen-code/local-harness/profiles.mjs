@@ -32,13 +32,18 @@ export function resolveAdapter(rows, adapter, local=process.env.LOCALAPPDATA){
  return [{id:match.id,scale:1}];
 }
 
-export async function setAdapter(body,fetcher,origin,signal){
- const adapter=process.env.Q4H_ADAPTER;
+export async function setAdapter(body,fetcher,origin,signal,adapter=process.env.Q4H_ADAPTER){
  if(!adapter)return;
+ if(adapter!=='stock'&&!Object.hasOwn(known,adapter))throw Error('Qwen4 어댑터 등록 정보를 확인하세요.');
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('로컬 Qwen4 주소를 확인하세요.');
  const timeout=AbortSignal.timeout(3000);
  const r=await fetcher(origin+'/lora-adapters',{redirect:'error',signal:signal?AbortSignal.any([timeout,signal]):timeout});
- if(!r.ok){await r.body?.cancel();throw Error('Qwen4 어댑터 목록을 확인할 수 없습니다.')}
+ if(!r.ok){
+  await r.body?.cancel();
+  const error=Error('Qwen4 어댑터 목록을 확인할 수 없습니다.');
+  if([502,503,504].includes(r.status))error.code='Q4H_ADAPTER_UNAVAILABLE';
+  throw error;
+ }
  const reader=r.body.getReader(),chunks=[];
  let size=0;
  try{
